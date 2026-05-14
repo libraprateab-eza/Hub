@@ -1,0 +1,31 @@
+{
+  "entities": {
+    "Report": {
+      "title": "Hub Issue Report",
+      "description": "Records of iPad Hub issues reported by users",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "description": "Full name of the reporter" },
+        "serialNumber": { "type": "string", "description": "Serial number of the iPad" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of report creation" }
+      },
+      "required": ["fullName", "serialNumber", "createdAt"]
+    }
+  },
+  "firestore": {
+    "reports": {
+      "schema": "Report",
+      "description": "Collection of iPad Hub reports"
+    },
+    "admins": {
+      "schema": {
+        "title": "Admin",
+        "type": "object",
+        "properties": {
+          "email": { "type": "string" }
+        }
+      },
+      "description": "Collection of authorized admin users"
+    }
+  }
+}

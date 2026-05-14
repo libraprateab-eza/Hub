@@ -1,0 +1,6 @@
+{
+  "name": "iPad Hub Reporting System",
+  "description": "A system for reporting and managing issues with iPad Hubs, featuring a user form and maintenance dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == "libra.prateab@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Report Validation
+    function isValidReport(data) {
+      return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 200 &&
+             data.serialNumber is string && data.serialNumber.size() > 0 && data.serialNumber.size() <= 100 &&
+             data.createdAt is timestamp;
+    }
+
+    match /reports/{serialNumber} {
+      // Uniqueness enforced by using serialNumber as ID. 
+      // allow create if it doesn't exist.
+      allow create: if isValidId(serialNumber) && isValidReport(request.resource.data) && 
+                      request.resource.id == request.resource.data.serialNumber;
+      
+      // Dashboard display needs public read for the table and count
+      allow read: if true; 
+
+      // Only admins can update or delete
+      allow update: if isAdmin() && isValidReport(request.resource.data) &&
+                      request.resource.data.serialNumber == resource.data.serialNumber; // Serial is immutable
+      
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      // Only existing admins can add new admins, or it's managed via console
+      allow write: if isAdmin();
+    }
+  }
+}
